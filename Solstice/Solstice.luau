@@ -596,19 +596,15 @@ function WindowMethods:Category(title: string): {}
     })
     instances["pageListLayout"] = Solstice.CreateListLayout(instances["pageContainer"], DimNew(0, 5))
     
-    --// Functions
-    local TITLE_SIZE = instances["title"].TextSize
-    local TITLE_GAP = 7
-    
-    local function UpdateCategorySize()
-        local height = TITLE_SIZE + TITLE_GAP + instances["pageListLayout"].AbsoluteContentSize.Y
-        instances["container"].Size = Dim2New(1, 0, 0, height)
-    end
-    
-    --// Connections
-    instances["pageContainer"].ChildAdded:Connect(UpdateCategorySize)
-    instances["pageContainer"].ChildRemoved:Connect(UpdateCategorySize)
-    
+	--// Connections
+	local TITLE_SIZE = instances["title"].TextSize
+	local TITLE_GAP = 7
+	
+	Flux.Connect(instances["pageListLayout"]:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+		local height = TITLE_SIZE + TITLE_GAP + instances["pageListLayout"].AbsoluteContentSize.Y
+		instances["container"].Size = Dim2New(1, 0, 0, height)
+	end)
+	
     Flux.MouseEnter(instances["container"], function()
         self._draggable = false
     end)
@@ -895,7 +891,7 @@ function TabMethods:Activate()
 end
 
 --//========================================
---// Section
+--// Section Construction
 --//========================================
 
 local SectionMethods = {}
@@ -967,6 +963,12 @@ function TabMethods:Section(title: string, side: string): {}?
     --// Return
     return section
 end
+
+--//========================================
+--// Element Construction
+--//========================================
+
+
 
 --//========================================
 --// Return Library
