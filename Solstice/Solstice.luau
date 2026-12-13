@@ -946,20 +946,17 @@ function TabMethods:Section(title: string, side: string): {}?
         Size = Dim2New(1, -10, 1, -33)
     })
     instances["elementContainerListLayout"] = Solstice.CreateListLayout(instances["elementContainer"], DimNew(0, 5))
-    
-    --// Functions
-    local TITLE_SIZE = instances["sectionTitle"].TextSize
-    local TITLE_GAP = 15
-    local SECTION_GAP = 5
-    
-    local function UpdateContainerSize()
-        local height = TITLE_SIZE + TITLE_GAP + SECTION_GAP + instances["elementContainerListLayout"].AbsoluteContentSize.Y
-        instances["sectionContainer"].Size = Dim2New(1, 0, 0, height)
-    end
-    
-    --// Connections
-    instances["elementContainer"].ChildAdded:Connect(UpdateContainerSize)
-    
+	
+	--// Connections
+	local TITLE_SIZE = instances["sectionTitle"].TextBounds.Y
+	local TITLE_GAP = 15
+	local SECTION_GAP = 5
+	
+	Flux.Connect(instances["elementContainerListLayout"]:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+		local height = TITLE_SIZE + TITLE_GAP + SECTION_GAP + instances["elementContainerListLayout"].AbsoluteContentSize.Y
+		instances["sectionContainer"].Size = Dim2New(1, 0, 0, height)
+	end)
+	
     --// Return
     return section
 end
