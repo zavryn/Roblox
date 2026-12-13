@@ -965,7 +965,65 @@ end
 --// Element Construction
 --//========================================
 
-
+function SectionMethods:Label(title: string)
+	--// Variables
+	local label = {
+		Instances = {},
+		Title = title
+	}
+	
+	local instances = label.Instances
+	
+	--// Label
+	instances["labelContainer"] = Solstice.Create("Frame", {
+		Parent = self.Instances.elementContainer,
+		BackgroundTransparency = 1,
+		Size = Dim2New(1, 0, 0, 14)
+	})
+	
+	instances["label"] = Solstice.Create("TextLabel", {
+		Parent = instances["labelContainer"],
+		Size = Dim2New(1, 0, 1, 0),
+		Text = label.Title or "Label",
+		TextColor3 = "Text",
+		TextScaled = false,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left
+	})
+	
+	--// Special Container
+	instances["specialContainer"] = Solstice.Create("Frame", {
+		Parent = instances["labelContainer"],
+		BackgroundTransparency = 1,
+		Position = Dim2New(1, 0, 0, 0),
+		Size = Dim2New(0, 0, 0, 0)
+	})
+	instances["specialContainerListLayout"] = Solstice.CreateListLayout(instances["specialContainer"], DimNew(0, 5), Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right)
+	
+	--// Functions
+	function label.GetText()
+		return label.Title
+	end
+	
+	function label.SetText(newTitle)
+		label.Title = newTitle
+		instances["label"].Text = newTitle
+	end
+	
+	--// Connections
+	Flux.Connect(instances["label"]:GetPropertyChangedSignal("TextBounds"), function()
+		print(instances["label"].TextBounds.Y)
+		instances["labelContainer"].Size = Dim2New(1, 0, 0, instances["label"].TextBounds.Y)
+	end)
+	
+	Flux.Connect(instances["specialContainerListLayout"]:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+		instances["label"].Size = Dim2New(1, -instances["specialContainerListLayout"].AbsoluteContentSize.X, 1, 0)
+		instances["specialContainer"].Size = Dim2New(0, instances["specialContainerListLayout"].AbsoluteContentSize.X, 0, 14)
+	end)
+	
+	--// Return
+	return label
+end
 
 --//========================================
 --// Return Library
